@@ -1,0 +1,12 @@
+/target
+
+# Local environment files
+.env
+.env.*
+!.env.example
+opencode.json
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
