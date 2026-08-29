@@ -17,15 +17,21 @@ struct Cli {
 }
 
 #[tokio::main]
-async fn main() -> Result<(), String> {
+async fn main() {
     tracing_subscriber::fmt().with_max_level(tracing::Level::INFO).init();
 
     let cli = Cli::parse();
-    let cfg = config::Config::from_env()?;
+    let result = match config::Config::from_env() {
+        Ok(cfg) => match cli.mode.as_str() {
+            "stdio" => server::run_stdio(cfg).await,
+            "http" => server::run_http(cfg).await,
+            other => Err(format!("unknown transport mode: {other}")),
+        },
+        Err(error) => Err(error),
+    };
 
-    match cli.mode.as_str() {
-        "stdio" => server::run_stdio(cfg).await,
-        "http" => server::run_http(cfg).await,
-        other => Err(format!("unknown mode: {other}")),
+    if let Err(error) = result {
+        eprintln!("widiadocmost-mcp failed to start: {error}");
+        std::process::exit(1);
     }
 }

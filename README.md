@@ -67,6 +67,27 @@ DOCMOST_URL=https://docs.example.com \
 ./target/release/widiadocmost-mcp --mode http
 ```
 
+### Docker
+
+Build the image:
+
+```sh
+docker build -t widiadocmost-mcp .
+```
+
+Run the HTTP server:
+
+```sh
+docker run --rm \
+  -p 8080:8080 \
+  -e DOCMOST_URL=https://docs.example.com \
+  widiadocmost-mcp
+```
+
+The MCP endpoint is available at `http://localhost:8080/mcp`. Credentials are
+still supplied per request using the `X-Docmost-Email` and
+`X-Docmost-Password` headers.
+
 ## Tools (15)
 
 - Read: `get_current_user`, `list_spaces`, `get_space`, `list_space_pages`, `get_page` (Markdown), `search`
