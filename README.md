@@ -14,13 +14,17 @@ Environment variables (see `.env.example`):
 | Variable | Required | Description |
 |---|---|---|
 | `DOCMOST_URL` | yes | Instance base URL, e.g. `https://docs.example.com` |
-| `DOCMOST_EMAIL` | no | Login email. Only used in stdio/local mode. NEVER set on a hosted server. |
-| `DOCMOST_PASSWORD` | no | Login password. Only used in stdio/local mode. NEVER set on a hosted server. |
 | `DOCMOST_HOST` | no | HTTP bind host (default `127.0.0.1`) |
 | `DOCMOST_PORT` | no | HTTP bind port (default `8080`) |
-| `MCP_TOKEN` | no | Optional Bearer guard for HTTP mode (empty for ChatGPT connector, which cannot send headers) |
-| `CORS_ALLOWED_ORIGINS` | no | Comma-separated allowed CORS origins; empty = allow any |
-| `DOCMOST_NO_SESSION_CACHE` | no | Set `1` to skip caching the JWT in `~/.cache/widiadocmost-mcp/<email>.json` |
+
+The application does not load `.env` automatically. Export the variables before
+running, for example:
+
+```sh
+set -a
+source .env
+set +a
+```
 
 ### Per-user credentials (secure, hosted)
 
@@ -45,14 +49,15 @@ cargo build --release
 
 ## Run
 
-stdio (for opencode local / MCP Inspector, credentials read from env):
+stdio transport:
 
 ```sh
-DOCMOST_URL=https://docs.example.com \
-DOCMOST_EMAIL=you@example.com \
-DOCMOST_PASSWORD=secret \
-./target/release/widiadocmost-mcp --mode stdio
+DOCMOST_URL=https://docs.example.com ./target/release/widiadocmost-mcp --mode stdio
 ```
+
+The current stdio transport does not provide Docmost credentials to requests.
+Use HTTP mode when calling tools that require authentication, with credentials
+sent per request using the headers described above.
 
 HTTP (Streamable HTTP on `/mcp`, SSE on `/sse` + `/messages`, health on `/health`).
 No credentials on the server; clients send them per request via headers:
