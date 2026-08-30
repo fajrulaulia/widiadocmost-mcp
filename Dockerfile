@@ -4,7 +4,7 @@ WORKDIR /app
 
 COPY Cargo.toml Cargo.lock ./
 
-# Cache dependency build
+# Cache dependencies
 RUN mkdir src && \
     echo "fn main() {}" > src/main.rs && \
     cargo build --release && \
@@ -12,7 +12,9 @@ RUN mkdir src && \
 
 COPY src ./src
 
-RUN cargo build --release
+# Invalidate only the application crate's cached artifact.
+RUN cargo clean -p widiadocmost-mcp && \
+    cargo build --release
 
 FROM debian:bookworm-slim
 
