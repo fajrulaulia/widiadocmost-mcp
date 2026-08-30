@@ -1,31 +1,19 @@
-FROM rust:1.88-bookworm AS builder
+FROM rust:1.88-alpine AS builder
 
 WORKDIR /app
+
+RUN apk add --no-cache musl-dev
 
 COPY Cargo.toml Cargo.lock ./
-
-# Cache dependencies
-RUN mkdir src && \
-    echo "fn main() {}" > src/main.rs && \
-    cargo build --release && \
-    rm -rf src
-
 COPY src ./src
 
-# Invalidate only the application crate's cached artifact.
-RUN cargo clean -p widiadocmost-mcp && \
-    cargo build --release
+RUN cargo build --release
 
-FROM debian:bookworm-slim
+FROM alpine:3.22
 
-WORKDIR /app
+RUN apk add --no-cache ca-certificates
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends ca-certificates && \
-    rm -rf /var/lib/apt/lists/*
-
-# Run the service without root privileges.
-RUN useradd --system --no-create-home --shell /usr/sbin/nologin appuser
+RUN adduser -D -H -s /sbin/nologin appuser
 
 COPY --from=builder /app/target/release/widiadocmost-mcp /usr/local/bin/widiadocmost-mcp
 

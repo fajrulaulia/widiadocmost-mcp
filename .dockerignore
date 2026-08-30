@@ -1,7 +1,7 @@
 .git
 .idea
-target
 .env
 .env.*
 !.env.example
 README.md
+target
